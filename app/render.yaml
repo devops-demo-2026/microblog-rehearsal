@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: microblog
+    runtime: python
+    plan: free
+    region: virginia
+    branch: main
+    buildCommand: pip install -r requirements.txt && flask translate compile
+    startCommand: flask db upgrade && gunicorn microblog:app
+    healthCheckPath: /healthz
+    autoDeployTrigger: commit
+    previews:
+      generation: automatic
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12"
+      - key: FLASK_APP
+        value: microblog.py
+      - key: LOG_TO_STDOUT
+        value: "1"
+      - fromGroup: microblog-secrets
+
+envVarGroups:
+  - name: microblog-secrets
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
